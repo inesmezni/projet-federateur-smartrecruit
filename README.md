@@ -3,7 +3,9 @@
 > **Projet Fédérateur — Développement Fullstack & Micro-Service IA** · ISIL-3-1 · 2026-2027
 
 SmartRecruit permet aux **recruteurs** de publier des offres d'emploi et de recevoir des candidatures en ligne.
+
 Un **micro-service IA** extrait automatiquement les compétences de chaque CV PDF et calcule un **score d'adéquation explicable** avec l'offre (compétences trouvées / manquantes).
+
 Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques minutes, **le recruteur gardant la décision finale**.
 
 ---
