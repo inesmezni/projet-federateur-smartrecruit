@@ -3,9 +3,7 @@
 > **Projet Fédérateur — Développement Fullstack & Micro-Service IA** · ISIL-3-1 · 2026-2027
 
 SmartRecruit permet aux **recruteurs** de publier des offres d'emploi et de recevoir des candidatures en ligne.
-
 Un **micro-service IA** extrait automatiquement les compétences de chaque CV PDF et calcule un **score d'adéquation explicable** avec l'offre (compétences trouvées / manquantes).
-
 Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques minutes, **le recruteur gardant la décision finale**.
 
 ---
@@ -32,18 +30,9 @@ Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques
 
 ### Architecture
 
-```
-┌─────────────┐  REST/JSON  ┌──────────────────────┐  HTTP REST  ┌─────────────────────┐
-│  Frontend   │ ──────────▶ │  Backend principal   │ ──────────▶ │   Micro-service IA  │
-│   React     │ ◀────────── │  Spring Boot (JWT)   │ ◀────────── │  FastAPI /predict   │
-└─────────────┘             └──────────┬───────────┘    JSON     └─────────────────────┘
-                                       │ JPA / JDBC
-                                ┌──────▼───────┐
-                                │ PostgreSQL 16 │
-                                └──────────────┘
-```
+![Architecture technique de SmartRecruit](docs/architecture.png)
 
-**Flux principal :** le candidat dépose son CV → `POST /api/candidatures` (Spring Boot) → enregistrement → appel `POST /predict` (FastAPI) → résultat JSON → sauvegarde de l'analyse → classement affiché au recruteur.
+**Flux principal :** ① le candidat dépose son CV → `POST /api/candidatures` (Spring Boot) · ② appel `POST /predict` (FastAPI) · ③ résultat JSON · ④ sauvegarde de l'analyse (PostgreSQL) · ⑤ classement affiché au recruteur.
 
 ---
 
@@ -60,7 +49,7 @@ Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques
 | Docker | 24+ | 29.8.1 | Conteneurisation des services |
 | Docker Compose | v2+ | 5.5.1 | Orchestration des services |
 
-
+> Les instructions de lancement seront ajoutées au fil des séances.
 
 ---
 

@@ -1,6 +1,9 @@
 # Backlog Produit & Matrice MoSCoW — SmartRecruit
 
+> Backlog initial du dépôt `projet-federateur-smartrecruit` — les User Stories sont aussi créées en issues GitHub et suivies dans GitHub Projects (tableau Kanban).
+> Équipe : Ines Mezni (monôme — Lead Back, Lead IA, Lead Front, Lead DevOps)
 
+---
 
 ## 1. Matrice MoSCoW
 
@@ -11,7 +14,7 @@
 | **Could Have** | US-10 | Séance 6 (si avance) |
 | **Won't Have** | Paiement Stripe · Application mobile native · Réentraînement d'un LLM · Chatbot / entretien vidéo · Espace administrateur | Hors scope |
 
-
+> Labels GitHub : `Must Have`, `Should Have`, `Could Have`. Une issue GitHub par User Story (section 3), suivie dans le tableau Kanban **SmartRecruit — Backlog**.
 
 ---
 
