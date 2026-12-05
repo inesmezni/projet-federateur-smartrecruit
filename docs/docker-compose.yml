@@ -1,0 +1,73 @@
+# ==============================================================================
+# SmartRecruit — Projet Fédérateur (2A)
+# docker-compose.yml — Environnement de développement reproductible
+# ==============================================================================
+# Usage :
+#   Démarrer en tâche de fond      : docker compose up -d
+#   Vérifier le statut             : docker compose ps        (attendu : healthy)
+#   Afficher les logs              : docker compose logs -f database
+#   Arrêter les conteneurs         : docker compose down
+#   Arrêter et purger les données  : docker compose down -v   (rejoue init.sql au prochain up)
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # Base de données relationnelle & vectorielle
+  # PostgreSQL 16 avec extension pgvector préinstallée
+  # ----------------------------------------------------------------------------
+  database:
+    image: pgvector/pgvector:pg16
+    container_name: smartrecruit_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans le fichier .env}
+      POSTGRES_DB: ${POSTGRES_DB:-smartrecruit_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Création des tables + données de test au PREMIER démarrage (volume vide)
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-smartrecruit_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - smartrecruit_network
+
+  # ----------------------------------------------------------------------------
+  # Interface d'administration web (Adminer)
+  # Accessible via http://localhost:8081
+  # (port 8081 car le port 8080 est réservé au backend Spring Boot)
+  # ----------------------------------------------------------------------------
+  adminer:
+    image: adminer:latest
+    container_name: smartrecruit_adminer
+    restart: unless-stopped
+    ports:
+      - "${ADMINER_PORT:-8081}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: database
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - smartrecruit_network
+
+# ------------------------------------------------------------------------------
+# Volume persistant (les données survivent à un redémarrage)
+# ------------------------------------------------------------------------------
+volumes:
+  postgres_data:
+    name: smartrecruit_postgres_data
+
+# ------------------------------------------------------------------------------
+# Réseau interne
+# ------------------------------------------------------------------------------
+networks:
+  smartrecruit_network:
+    name: smartrecruit_network
+    driver: bridge
