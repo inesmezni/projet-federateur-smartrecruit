@@ -6,6 +6,9 @@
 # --- CV téléversés par les utilisateurs (données personnelles) ---
 uploads/
 
+# --- Dataset Kaggle complet (seuls les CV de test sont versionnés) ---
+data/raw/
+
 # --- Java / Maven (backend Spring Boot) ---
 backend/target/
 *.class
@@ -19,6 +22,7 @@ frontend/dist/
 ai-service/.venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # --- IDE / OS ---
 .idea/
