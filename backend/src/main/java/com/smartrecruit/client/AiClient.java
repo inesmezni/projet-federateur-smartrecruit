@@ -12,6 +12,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.net.SocketTimeoutException;
@@ -41,12 +42,16 @@ public class AiClient {
         form.add("candidature_id", candidatureId);
 
         try {
-            return restClient.post()
+            Map<String, Object> resultat = restClient.post()
                     .uri("/predict")
                     .contentType(MediaType.MULTIPART_FORM_DATA)
                     .body(form)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() { });
+            if (resultat == null || !(resultat.get("score_global") instanceof Number)) {
+                throw new AiException(HttpStatus.BAD_GATEWAY, "AI_REPONSE_INVALIDE", "Réponse inattendue du service IA");
+            }
+            return resultat;
         } catch (RestClientResponseException ex) {
             // 422 CV_NON_LISIBLE, 400 ENTREE_INVALIDE… renvoyés par l'IA
             String code = codeErreur(ex.getResponseBodyAsString());
@@ -60,6 +65,9 @@ public class AiClient {
                 throw new AiException(HttpStatus.GATEWAY_TIMEOUT, "AI_TIMEOUT", "Le service IA n'a pas répondu à temps");
             }
             throw new AiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_INDISPONIBLE", "Le service IA est injoignable");
+        } catch (RestClientException ex) {
+            // Réponse illisible (JSON invalide, type inattendu)
+            throw new AiException(HttpStatus.BAD_GATEWAY, "AI_REPONSE_INVALIDE", "Réponse inattendue du service IA");
         }
     }
 

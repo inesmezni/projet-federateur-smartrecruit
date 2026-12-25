@@ -8,5 +8,7 @@ import java.util.UUID;
 
 public interface OffreRepository extends JpaRepository<Offre, UUID> {
 
-    List<Offre> findAllByOrderByCreatedAtDesc();
+    List<Offre> findByStatutOrderByCreatedAtDesc(String statut);
+
+    List<Offre> findByRecruteur_IdOrderByCreatedAtDesc(UUID recruteurId);
 }

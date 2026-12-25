@@ -23,6 +23,9 @@ server:
 app:
   upload-dir: ${CV_UPLOAD_DIR:./uploads/cv}
   cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
   ai:
     url: ${AI_SERVICE_URL:http://localhost:8000}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:8}

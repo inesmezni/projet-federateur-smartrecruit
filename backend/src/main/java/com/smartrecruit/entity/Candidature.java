@@ -43,6 +43,9 @@ public class Candidature {
     @Column(nullable = false, length = 20)
     private String statut;
 
+    @Column(name = "statut_updated_at")
+    private OffsetDateTime statutUpdatedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -51,9 +54,12 @@ public class Candidature {
 
     protected Candidature() { }
 
-    public Candidature(User candidat, Offre offre) {
+    public Candidature(User candidat, Offre offre, String fileName, String filePath, int sizeBytes) {
         this.candidat = candidat;
         this.offre = offre;
+        this.cvFileName = fileName;
+        this.cvFilePath = filePath;
+        this.cvFileSizeBytes = sizeBytes;
         this.statut = "EN_ATTENTE";
     }
 
@@ -66,14 +72,17 @@ public class Candidature {
     @PreUpdate
     void preUpdate() { updatedAt = OffsetDateTime.now(); }
 
-    public void remplacerCv(String fileName, String filePath, int sizeBytes) {
-        this.cvFileName = fileName;
-        this.cvFilePath = filePath;
-        this.cvFileSizeBytes = sizeBytes;
+    public void changerStatut(String statut) {
+        this.statut = statut;
+        this.statutUpdatedAt = OffsetDateTime.now();
     }
 
     public UUID getId() { return id; }
     public User getCandidat() { return candidat; }
     public Offre getOffre() { return offre; }
+    public String getCvFileName() { return cvFileName; }
+    public String getCvFilePath() { return cvFilePath; }
     public String getStatut() { return statut; }
+    public OffsetDateTime getStatutUpdatedAt() { return statutUpdatedAt; }
+    public OffsetDateTime getCreatedAt() { return createdAt; }
 }

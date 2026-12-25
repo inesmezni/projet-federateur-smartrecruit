@@ -2,25 +2,23 @@ package com.smartrecruit.controller;
 
 import com.smartrecruit.dto.AnalyseRequest;
 import com.smartrecruit.dto.AnalyseResponse;
-import com.smartrecruit.dto.ApiError;
 import com.smartrecruit.service.AnalyseService;
+import com.smartrecruit.service.CandidatureService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,37 +28,42 @@ import java.util.UUID;
 public class AnalyseController {
 
     private final AnalyseService analyseService;
+    private final CandidatureService candidatureService;
 
-    public AnalyseController(AnalyseService analyseService) {
+    public AnalyseController(AnalyseService analyseService, CandidatureService candidatureService) {
         this.analyseService = analyseService;
+        this.candidatureService = candidatureService;
     }
 
-    @Operation(summary = "Analyser un CV pour une offre",
-            description = "Enregistre la candidature, envoie le CV au micro-service IA (FastAPI) et persiste le résultat dans ai_analyses.")
-    @ApiResponse(responseCode = "201", description = "Analyse réalisée et enregistrée")
-    @ApiResponse(responseCode = "404", description = "Candidat ou offre introuvable", content = @Content(schema = @Schema(implementation = ApiError.class)))
-    @ApiResponse(responseCode = "422", description = "Données invalides ou CV non lisible", content = @Content(schema = @Schema(implementation = ApiError.class)))
-    @ApiResponse(responseCode = "503", description = "Service IA injoignable", content = @Content(schema = @Schema(implementation = ApiError.class)))
-    @ApiResponse(responseCode = "504", description = "Service IA trop lent (timeout 8 s)", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @Operation(summary = "Postuler et recevoir le résultat complet de l'IA (candidat)",
+            description = "Même dépôt que POST /candidatures, mais renvoie l'analyse, ou l'erreur de l'IA (422, 503, 504). "
+                    + "Dans les deux cas la candidature est conservée.")
     @PostMapping(value = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<AnalyseResponse> analyser(@Valid @ModelAttribute AnalyseRequest request) {
-        AnalyseResponse analyse = analyseService.analyser(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/api/v1/analyses/{id}").buildAndExpand(analyse.id()).toUri();
-        return ResponseEntity.created(location).body(analyse);
+    @ResponseStatus(HttpStatus.CREATED)
+    public AnalyseResponse analyser(@Valid @ModelAttribute AnalyseRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return analyseService.analyser(candidatureService.deposer(request, id(jwt)));
     }
 
-    @Operation(summary = "Consulter une analyse", description = "Résultat complet d'une analyse IA enregistrée.")
-    @ApiResponse(responseCode = "200", description = "Analyse trouvée")
-    @ApiResponse(responseCode = "404", description = "Analyse introuvable", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @Operation(summary = "Consulter une analyse (recruteur)")
     @GetMapping("/analyses/{id}")
-    public AnalyseResponse trouver(@PathVariable UUID id) {
-        return analyseService.trouver(id);
+    public AnalyseResponse trouver(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return analyseService.trouver(id, id(jwt));
     }
 
-    @Operation(summary = "Historique des analyses d'une candidature", description = "De la plus récente à la plus ancienne.")
+    @Operation(summary = "Historique des analyses d'une candidature (recruteur)", description = "De la plus récente à la plus ancienne.")
     @GetMapping("/candidatures/{id}/analyses")
-    public List<AnalyseResponse> historique(@PathVariable UUID id) {
-        return analyseService.historique(id);
+    public List<AnalyseResponse> historique(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return analyseService.historique(id, id(jwt));
+    }
+
+    @Operation(summary = "Relancer l'analyse (recruteur)", description = "Réutilise le CV déjà stocké, par exemple après une panne de l'IA.")
+    @PostMapping("/candidatures/{id}/analyses")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AnalyseResponse relancer(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return analyseService.relancer(id, id(jwt));
+    }
+
+    private static UUID id(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
     }
 }

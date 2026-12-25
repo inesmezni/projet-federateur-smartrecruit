@@ -44,4 +44,5 @@ public class OffreCompetence {
     public Offre getOffre() { return offre; }
     public Competence getCompetence() { return competence; }
     public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
 }

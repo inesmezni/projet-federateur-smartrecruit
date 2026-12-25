@@ -6,11 +6,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
-// Données envoyées pour analyser un CV (multipart/form-data)
+// Dépôt d'un CV sur une offre (multipart/form-data) : le candidat est celui du token
 public record AnalyseRequest(
-        @Schema(description = "Identifiant du candidat", example = "22222222-2222-2222-2222-222222222221")
-        @NotNull UUID candidatId,
-
         @Schema(description = "Identifiant de l'offre", example = "44444444-0000-0000-0000-000000000001")
         @NotNull UUID offreId,
 

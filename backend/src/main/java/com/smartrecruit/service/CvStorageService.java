@@ -1,6 +1,8 @@
 package com.smartrecruit.service;
 
 import com.smartrecruit.exception.BusinessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ import java.util.UUID;
 @Service
 public class CvStorageService {
 
+    private static final Logger log = LoggerFactory.getLogger(CvStorageService.class);
     private static final long TAILLE_MAX = 5L * 1024 * 1024;
 
     private final Path dossier;
@@ -51,6 +54,29 @@ public class CvStorageService {
             return fichier.toString();
         } catch (IOException e) {
             throw new IllegalStateException("Impossible d'enregistrer le CV", e);
+        }
+    }
+
+    public byte[] lire(String chemin) {
+        Path fichier = Path.of(chemin).toAbsolutePath().normalize();
+        if (!fichier.startsWith(dossier) || !Files.isRegularFile(fichier)) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "CV_INTROUVABLE", "Le fichier CV n'est plus disponible");
+        }
+        try {
+            return Files.readAllBytes(fichier);
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible de lire le CV", e);
+        }
+    }
+
+    // Un échec de suppression est journalisé sans bloquer l'opération
+    public void supprimer(String chemin) {
+        Path fichier = Path.of(chemin).toAbsolutePath().normalize();
+        if (!fichier.startsWith(dossier)) return;
+        try {
+            Files.deleteIfExists(fichier);
+        } catch (IOException e) {
+            log.warn("CV non supprimé : {}", fichier, e);
         }
     }
 }

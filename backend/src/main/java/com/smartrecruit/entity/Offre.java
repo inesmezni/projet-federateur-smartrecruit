@@ -16,12 +16,16 @@ import jakarta.persistence.Table;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
 @Table(name = "offres")
 public class Offre {
+
+    public static final String ACTIVE = "ACTIVE";
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -59,7 +63,7 @@ public class Offre {
         this.titre = titre;
         this.description = description;
         this.experienceMin = experienceMin;
-        this.statut = "ACTIVE";
+        this.statut = ACTIVE;
     }
 
     @PrePersist
@@ -70,6 +74,24 @@ public class Offre {
 
     @PreUpdate
     void preUpdate() { updatedAt = OffsetDateTime.now(); }
+
+    public void modifier(String titre, String description, short experienceMin, String statut) {
+        this.titre = titre;
+        this.description = description;
+        this.experienceMin = experienceMin;
+        this.statut = statut;
+    }
+
+    // Met à jour la liste sans recréer les lignes déjà présentes
+    public void remplacerCompetences(Map<Competence, String> voulues) {
+        Map<UUID, String> restantes = new HashMap<>();
+        voulues.forEach((c, type) -> restantes.put(c.getId(), type));
+        competences.removeIf(oc -> !restantes.containsKey(oc.getCompetence().getId()));
+        competences.forEach(oc -> oc.setType(restantes.remove(oc.getCompetence().getId())));
+        voulues.forEach((c, type) -> {
+            if (restantes.containsKey(c.getId())) ajouterCompetence(c, type);
+        });
+    }
 
     public void ajouterCompetence(Competence competence, String type) {
         competences.add(new OffreCompetence(this, competence, type));

@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-// CORS : autorise le frontend local (Next.js 3000, Vite 5173)
+// CORS : autorise le frontend local (React 3000, Vite 5173)
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 

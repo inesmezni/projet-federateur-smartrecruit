@@ -6,16 +6,13 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
-import java.util.UUID;
 
-// Données envoyées par le client pour créer une offre
+// Création ou modification d'une offre : le recruteur est celui du token
 public record OffreRequest(
-        @Schema(example = "11111111-1111-1111-1111-111111111111")
-        @NotNull UUID recruteurId,
-
         @Schema(example = "Développeur Backend Java")
         @NotBlank @Size(min = 5, max = 150) String titre,
 
@@ -29,6 +26,9 @@ public record OffreRequest(
         @NotEmpty @Size(max = 20) List<@NotBlank @Size(max = 100) String> competencesRequises,
 
         @Schema(example = "[\"Kubernetes\"]")
-        @Size(max = 20) List<@NotBlank @Size(max = 100) String> competencesSouhaitees
+        @Size(max = 20) List<@NotBlank @Size(max = 100) String> competencesSouhaitees,
+
+        @Schema(description = "Utilisé à la modification uniquement ; absent : statut inchangé", example = "ACTIVE")
+        @Pattern(regexp = "ACTIVE|CLOTUREE", message = "doit valoir ACTIVE ou CLOTUREE") String statut
 ) {
 }
