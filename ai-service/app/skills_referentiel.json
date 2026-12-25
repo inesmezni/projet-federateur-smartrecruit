@@ -1,0 +1,187 @@
+{
+  "Java": [
+    "java",
+    "java 17",
+    "java 21",
+    "jdk",
+    "j2ee",
+    "java ee",
+    "jee"
+  ],
+  "Spring Boot": [
+    "spring boot",
+    "springboot",
+    "spring-boot",
+    "spring framework",
+    "spring mvc"
+  ],
+  "Hibernate": [
+    "hibernate",
+    "jpa",
+    "spring data jpa"
+  ],
+  "PostgreSQL": [
+    "postgresql",
+    "postgres",
+    "psql",
+    "pgsql"
+  ],
+  "MySQL": [
+    "mysql",
+    "mariadb"
+  ],
+  "Oracle": [
+    "oracle",
+    "pl/sql",
+    "plsql"
+  ],
+  "SQL": [
+    "sql",
+    "sql server",
+    "t-sql"
+  ],
+  "MongoDB": [
+    "mongodb",
+    "mongo"
+  ],
+  "Docker": [
+    "docker",
+    "dockerisation",
+    "dockerization",
+    "docker compose",
+    "docker-compose",
+    "conteneurisation"
+  ],
+  "Kubernetes": [
+    "kubernetes",
+    "k8s"
+  ],
+  "Git": [
+    "git",
+    "github",
+    "gitlab",
+    "bitbucket"
+  ],
+  "GitHub Actions": [
+    "github actions"
+  ],
+  "Jenkins": [
+    "jenkins"
+  ],
+  "REST": [
+    "api rest",
+    "rest api",
+    "restful",
+    "api restful",
+    "web services",
+    "web service",
+    "rest services"
+  ],
+  "Microservices": [
+    "microservices",
+    "micro-services",
+    "microservice",
+    "spring cloud"
+  ],
+  "React": [
+    "react",
+    "reactjs",
+    "react.js"
+  ],
+  "Angular": [
+    "angular",
+    "angularjs"
+  ],
+  "Vue.js": [
+    "vuejs",
+    "vue.js"
+  ],
+  "TypeScript": [
+    "typescript"
+  ],
+  "JavaScript": [
+    "javascript",
+    "es6"
+  ],
+  "HTML": [
+    "html",
+    "html5"
+  ],
+  "CSS": [
+    "css",
+    "css3",
+    "sass",
+    "bootstrap",
+    "tailwind"
+  ],
+  "Node.js": [
+    "node.js",
+    "nodejs",
+    "express.js"
+  ],
+  "Python": [
+    "python"
+  ],
+  "FastAPI": [
+    "fastapi"
+  ],
+  "Django": [
+    "django"
+  ],
+  "PHP": [
+    "php",
+    "laravel",
+    "symfony",
+    "drupal"
+  ],
+  "C#": [
+    "c#",
+    "csharp"
+  ],
+  ".NET": [
+    ".net",
+    "asp.net",
+    "dotnet",
+    "vb.net"
+  ],
+  "C++": [
+    "c++"
+  ],
+  "Linux": [
+    "linux",
+    "ubuntu",
+    "unix"
+  ],
+  "AWS": [
+    "aws",
+    "amazon web services"
+  ],
+  "Azure": [
+    "azure"
+  ],
+  "Maven": [
+    "maven"
+  ],
+  "JUnit": [
+    "junit",
+    "mockito"
+  ],
+  "Selenium": [
+    "selenium"
+  ],
+  "Agile": [
+    "agile",
+    "scrum",
+    "kanban"
+  ],
+  "Machine Learning": [
+    "machine learning",
+    "apprentissage automatique",
+    "scikit-learn"
+  ],
+  "NLP": [
+    "nlp",
+    "spacy",
+    "traitement du langage"
+  ]
+}
