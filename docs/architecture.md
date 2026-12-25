@@ -244,7 +244,7 @@ erDiagram
 | Image | `pgvector/pgvector:pg16` (PostgreSQL 16 + pgvector) |
 | Persistance | Volume nommé `smartrecruit_postgres_data` |
 | Disponibilité | Healthcheck `pg_isready` toutes les 5 s |
-| Initialisation | `database/init.sql` monté dans `/docker-entrypoint-initdb.d/` (tables + données de test) |
+| Initialisation | `database/schema.sql` (tables, contraintes, index) puis `database/seed.sql` (données de test), montés dans `/docker-entrypoint-initdb.d/` |
 | Administration | Adminer sur http://localhost:8081 |
 | Secrets | Variables lues depuis `.env` (ignoré par Git) ; gabarit documenté dans `.env.example` |
 
