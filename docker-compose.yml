@@ -1,52 +1,88 @@
-# SmartRecruit — Environnement de développement (PostgreSQL 16 + Adminer)
-# Démarrer : docker compose up -d   |   Statut : docker compose ps   |   Réinitialiser la base : docker compose down -v
+# SmartRecruit : toute l'application en une commande (4 conteneurs, seul le frontend est exposé)
+# Démarrer : docker compose up --build     (site : http://localhost:3000)
+# Arrêter  : docker compose down
+# En ligne, avec HTTPS : ajouter docker-compose.prod.yml (voir docs/deploiement.md)
+# Base seule pour développer : docker-compose.dev.yml. Les deux bases ne se mélangent pas.
+name: smartrecruit-prod
 
 services:
-  # Base de données PostgreSQL 16 avec pgvector
-  database:
+  db:
     image: pgvector/pgvector:pg16
-    container_name: smartrecruit_postgres
-    restart: unless-stopped
+    restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans le fichier .env}
       POSTGRES_DB: ${POSTGRES_DB:-smartrecruit_db}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      # Scripts exécutés au premier démarrage : tables puis données de test
+      - db_data:/var/lib/postgresql/data
+      # Exécutés au premier démarrage ; seed.sql crée le compte recruteur et les données de démonstration
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    networks: [backend-net]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-smartrecruit_db}"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-smartrecruit_db}"]
+      interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 5s
-    networks:
-      - smartrecruit_network
+      start_period: 10s
 
-  # Interface web d'administration : http://localhost:8081
-  adminer:
-    image: adminer:latest
-    container_name: smartrecruit_adminer
-    restart: unless-stopped
-    ports:
-      - "${ADMINER_PORT:-8081}:8080"
+  ai-service:
+    build: ./ai-service
+    restart: always
     environment:
-      ADMINER_DEFAULT_SERVER: database
+      AI_MODEL_VERSION: ${AI_MODEL_VERSION:-v1.0}
+      AI_SIMILARITY_THRESHOLD: ${AI_SIMILARITY_THRESHOLD:-0.75}
+    networks: [backend-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  backend:
+    build: ./backend
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-smartrecruit_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Definir JWT_SECRET dans le fichier .env (32 caracteres minimum)}
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-10}
+    volumes:
+      - cv_data:/data/cv
     depends_on:
-      database:
-        condition: service_healthy
-    networks:
-      - smartrecruit_network
+      db: { condition: service_healthy }
+      ai-service: { condition: service_healthy }
+    networks: [backend-net, frontend-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/v1/offres"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  frontend:
+    build: ./frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      backend: { condition: service_healthy }
+    networks: [frontend-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
 
 volumes:
-  postgres_data:
-    name: smartrecruit_postgres_data
+  db_data:
+  cv_data:
 
 networks:
-  smartrecruit_network:
-    name: smartrecruit_network
-    driver: bridge
+  # Base et IA : aucun accès depuis l'extérieur ni vers Internet
+  backend-net:
+    internal: true
+  frontend-net:

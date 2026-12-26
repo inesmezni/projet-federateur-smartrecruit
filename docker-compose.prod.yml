@@ -1,93 +1,22 @@
-# SmartRecruit : environnement de production (4 conteneurs, seul le frontend est exposé)
-# Démarrer : docker compose -f docker-compose.prod.yml up -d --build
-# Arrêter  : docker compose -f docker-compose.prod.yml down
-# Site     : http://localhost:3000
-# Le nom de projet et le volume sont distincts du développement : les deux bases ne se mélangent pas.
-name: smartrecruit-prod
-
+# SmartRecruit : mise en ligne. Complète docker-compose.yml avec Caddy, qui obtient et renouvelle le certificat HTTPS.
+# Démarrer : docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Le fichier .env doit définir SITE_DOMAIN (ex. smartrecruit.francecentral.cloudapp.azure.com)
 services:
-  db:
-    image: pgvector/pgvector:pg16
-    container_name: smartrecruit_db_prod
-    restart: always
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans le fichier .env}
-      POSTGRES_DB: ${POSTGRES_DB:-smartrecruit_db}
-    volumes:
-      - db_data:/var/lib/postgresql/data
-      # Exécutés au premier démarrage ; seed.sql crée le compte recruteur et les données de démonstration
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
-    networks: [backend-net]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-smartrecruit_db}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
-  ai-service:
-    build: ./ai-service
-    container_name: smartrecruit_ai_prod
-    restart: always
-    environment:
-      AI_MODEL_VERSION: ${AI_MODEL_VERSION:-v1.0}
-      AI_SIMILARITY_THRESHOLD: ${AI_SIMILARITY_THRESHOLD:-0.75}
-    networks: [backend-net]
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 60s
-
-  backend:
-    build: ./backend
-    container_name: smartrecruit_backend_prod
-    restart: always
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-smartrecruit_db}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET:?Definir JWT_SECRET dans le fichier .env (32 caracteres minimum)}
-      AI_SERVICE_URL: http://ai-service:8000
-      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-10}
-      CORS_ORIGINS: ${FRONTEND_URL:-http://localhost:3000}
-    volumes:
-      - cv_data:/data/cv
-    depends_on:
-      db: { condition: service_healthy }
-      ai-service: { condition: service_healthy }
-    networks: [backend-net, frontend-net]
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/v1/offres"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 40s
-
   frontend:
-    build: ./frontend
-    container_name: smartrecruit_frontend_prod
+    ports: !reset []        # le site n'est joignable que par Caddy
+
+  caddy:
+    image: caddy:2-alpine
     restart: always
+    command: caddy reverse-proxy --from ${SITE_DOMAIN:?Definir SITE_DOMAIN dans le fichier .env} --to frontend:80
     ports:
-      - "3000:80"
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data    # certificats conservés entre deux démarrages
     depends_on:
-      backend: { condition: service_healthy }
+      - frontend
     networks: [frontend-net]
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
-      interval: 20s
-      timeout: 5s
-      retries: 3
 
 volumes:
-  db_data:
-  cv_data:
-
-networks:
-  # Base et IA : aucun accès depuis l'extérieur ni vers Internet
-  backend-net:
-    internal: true
-  frontend-net:
+  caddy_data:

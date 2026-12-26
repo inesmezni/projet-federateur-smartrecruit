@@ -17,7 +17,7 @@ config/       Sécurité JWT, CORS, Swagger, client IA
 
 ## Lancer en local
 
-Prérequis : la base (`docker compose up -d` à la racine) et le micro-service IA (`uvicorn app.main:app --port 8000` dans `ai-service`).
+Prérequis : la base (`docker compose -f docker-compose.dev.yml up -d` à la racine) et le micro-service IA (`uvicorn app.main:app --port 8000` dans `ai-service`).
 
 ```bash
 cd backend
