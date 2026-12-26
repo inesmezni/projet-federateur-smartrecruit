@@ -6,7 +6,7 @@
 
 ## 1. Architecture système (C4 — niveau Container)
 
-![Architecture technique de SmartRecruit](architecture.png)
+![Architecture technique de SmartRecruit](architecture.svg)
 
 *Figure 1 — Conteneurs de SmartRecruit et flux principal (numérotés de 1 à 5).*
 
@@ -250,8 +250,8 @@ erDiagram
 
 ```bash
 cp .env.example .env        # puis définir POSTGRES_PASSWORD
-docker compose up -d
-docker compose ps           # statut attendu : healthy
+docker compose -f docker-compose.dev.yml up -d
+docker compose -f docker-compose.dev.yml ps           # statut attendu : healthy
 ```
 
 **Données de test** (mot de passe de tous les comptes : `Password123!`) : 1 recruteur, 3 candidats, 2 offres, 10 compétences, 4 candidatures et 4 analyses IA (3 réussies, 1 en échec pour un CV scanné).

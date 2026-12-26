@@ -8,6 +8,8 @@ SmartRecruit permet aux **recruteurs** de publier des offres d'emploi et de rece
 Un **micro-service IA** extrait automatiquement les compétences de chaque CV PDF et calcule un **score d'adéquation explicable** avec l'offre (compétences trouvées / manquantes).
 Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques minutes, **le recruteur gardant la décision finale**.
 
+**🌐 Application en ligne :** _adresse à compléter après la mise en ligne_
+
 ---
 
 ## 👥 Équipe & rôles
@@ -32,9 +34,9 @@ Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques
 
 ### Architecture
 
-![Architecture technique de SmartRecruit](docs/architecture.png)
+![Architecture technique de SmartRecruit](docs/architecture.svg)
 
-**Flux principal :** ① le candidat dépose son CV → `POST /api/candidatures` (Spring Boot) · ② appel `POST /predict` (FastAPI) · ③ résultat JSON · ④ sauvegarde de l'analyse (PostgreSQL) · ⑤ classement affiché au recruteur.
+**Flux principal :** ① le candidat dépose son CV → `POST /api/v1/analyze` (Spring Boot) · ② appel `POST /predict` (FastAPI) · ③ résultat JSON · ④ sauvegarde de l'analyse (PostgreSQL) · ⑤ classement affiché au recruteur.
 
 ---
 
@@ -50,8 +52,6 @@ Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques
 | Python | 3.12 | 3.12.10 | Micro-service IA |
 | Docker | 24+ | 29.8.1 | Conteneurisation des services |
 | Docker Compose | v2+ | 5.5.1 | Orchestration des services |
-
-> Les instructions de lancement seront ajoutées au fil des séances.
 
 ---
 
@@ -79,13 +79,42 @@ mvn verify
 
 Les tests n'ont besoin ni de la base, ni du vrai modèle d'IA, ni du réseau.
 
-## 🐳 Lancer la version de production
+## 🐳 Installation : toute l'application en une commande
+
+Seul Docker est nécessaire.
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
+git clone https://github.com/inesmezni/projet-federateur-smartrecruit.git
+cd projet-federateur-smartrecruit
+cp .env.example .env        # puis définir POSTGRES_PASSWORD et JWT_SECRET (32 caractères minimum)
+docker compose up --build
 ```
 
-Le site est sur http://localhost:3000. Le fichier `.env` doit définir `POSTGRES_PASSWORD` et `JWT_SECRET`.
+Le site est sur http://localhost:3000. Le premier démarrage télécharge PyTorch et le modèle d'IA : il est long, les suivants sont rapides.
+
+| Compte de démonstration (local) | Mot de passe |
+|---|---|
+| Recruteur : `sarra.recruteur@smartrecruit.tn` | `Password123!` |
+| Candidat : à créer sur la page d'inscription | |
+
+| Fichier | Usage |
+|---|---|
+| `docker-compose.yml` | Application complète : base, IA, backend, frontend |
+| `docker-compose.prod.yml` | À ajouter au précédent pour la mise en ligne : HTTPS avec Caddy |
+| `docker-compose.dev.yml` | Base et Adminer seuls, pour développer |
+
+Mise en ligne pas à pas : [docs/deploiement.md](docs/deploiement.md).
+
+### Développer sans conteneuriser le code
+
+```bash
+docker compose -f docker-compose.dev.yml up -d                                    # base et Adminer
+cd ai-service && pip install -r requirements.txt && uvicorn app.main:app --port 8000
+cd backend && mvn spring-boot:run                                                 # http://localhost:8080/docs
+cd frontend && npm install && npm run dev                                         # http://localhost:5173
+```
+
+Chaque commande `cd` part de la racine du projet, dans un terminal séparé.
 
 ---
 
@@ -102,4 +131,8 @@ Le site est sur http://localhost:3000. Le fichier `.env` doit définir `POSTGRES
 
 - [Fiche de cadrage](docs/fiche_cadrage_projet.md)
 - [Backlog produit & matrice MoSCoW](docs/matrice_moscow_backlog.md)
+- [Architecture et modèle de données](docs/architecture.md)
+- [Benchmark du composant IA](docs/ai_benchmark.md)
+- [Mise en ligne](docs/deploiement.md)
+- [Diaporama de soutenance](docs/soutenance/diaporama.pdf)
 - Backlog Kanban : onglet **Projects** du dépôt
