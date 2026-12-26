@@ -1,0 +1,12 @@
+# Analyse statique : ruff check .
+target-version = "py312"
+line-length = 130
+
+[lint]
+# E/W : style PEP 8 · F : erreurs (imports ou variables inutilisés) · I : ordre des imports
+select = ["E", "W", "F", "I"]
+
+[lint.per-file-ignores]
+# Scripts de démonstration : import volontairement tardif (mesure du chargement) et longues lignes Markdown
+"benchmark.py" = ["E402", "E501"]
+"poc_inference.py" = ["E402"]

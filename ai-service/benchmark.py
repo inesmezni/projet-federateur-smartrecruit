@@ -11,7 +11,6 @@ import platform
 import statistics
 import sys
 import time
-from datetime import date
 from pathlib import Path
 
 T0_CHARGEMENT = time.perf_counter()  # le modèle est chargé à l'import

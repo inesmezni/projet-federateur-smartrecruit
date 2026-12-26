@@ -1,0 +1,4 @@
+-r requirements.txt
+# Outils de qualité (tests et CI), absents de l'image Docker
+pytest-cov==7.1.0
+ruff==0.17.8
