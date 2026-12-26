@@ -1,5 +1,7 @@
 # SmartRecruit — Plateforme intelligente de recrutement
 
+[![CI Status](https://github.com/inesmezni/projet-federateur-smartrecruit/actions/workflows/ci.yml/badge.svg)](https://github.com/inesmezni/projet-federateur-smartrecruit/actions/workflows/ci.yml)
+
 > **Projet Fédérateur — Développement Fullstack & Micro-Service IA** · ISIL-3-1 · 2026-2027
 
 SmartRecruit permet aux **recruteurs** de publier des offres d'emploi et de recevoir des candidatures en ligne.
@@ -50,6 +52,40 @@ Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques
 | Docker Compose | v2+ | 5.5.1 | Orchestration des services |
 
 > Les instructions de lancement seront ajoutées au fil des séances.
+
+---
+
+## ✅ Qualité et intégration continue
+
+Le pipeline [ci.yml](.github/workflows/ci.yml) s'exécute à chaque push ou pull request vers `main` et `develop`.
+
+| Partie | Analyse statique | Tests | Couverture minimale |
+|---|---|---|---|
+| Micro-service IA | Ruff | Pytest, IA mockée avec `monkeypatch` | 70 % |
+| Backend | Checkstyle | JUnit 5, `AiClient` mocké avec Mockito | 70 % (JaCoCo) |
+| Frontend | — | Build de production | — |
+
+```bash
+# Micro-service IA (environnement virtuel activé)
+cd ai-service
+pip install -r requirements-dev.txt
+ruff check .
+pytest -v --cov=app
+
+# Backend : Checkstyle, tests et couverture (rapport : target/site/jacoco/index.html)
+cd backend
+mvn verify
+```
+
+Les tests n'ont besoin ni de la base, ni du vrai modèle d'IA, ni du réseau.
+
+## 🐳 Lancer la version de production
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Le site est sur http://localhost:3000. Le fichier `.env` doit définir `POSTGRES_PASSWORD` et `JWT_SECRET`.
 
 ---
 
