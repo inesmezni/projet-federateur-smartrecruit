@@ -57,7 +57,14 @@ Requête `multipart/form-data` :
 ## Tests
 
 ```bash
-pytest -q
+pip install -r requirements-dev.txt
+ruff check .
+pytest -v --cov=app
 ```
 
-Les tests utilisent les CV du dossier `data/` (cas nominal, synonymes, profil non adapté, CV scanné, critères invalides).
+| Fichier | Contenu |
+|---|---|
+| `tests/conftest.py` | Client HTTP en mémoire et mock de `service.analyze` |
+| `tests/test_api.py` | API avec l'IA mockée : santé, cas nominal, rejets 400 et 422, contraintes Pydantic |
+| `tests/test_regles.py` | Règles métier : seuils, expérience, diplôme, e-mail |
+| `tests/test_predict.py` | Pipeline réel sur les CV du dossier `data/`, sans le modèle d'embeddings |

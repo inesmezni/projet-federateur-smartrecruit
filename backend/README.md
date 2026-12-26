@@ -57,10 +57,11 @@ Toutes les routes commencent par `/api/v1`.
 ## Tests
 
 ```bash
-mvn test
+mvn test      # Checkstyle puis tests
+mvn verify    # en plus : couverture JaCoCo, 70 % minimum (target/site/jacoco/index.html)
 ```
 
-Les tests vérifient les droits d'accès et la validation, sans base de données ni service IA.
+Les tests couvrent `POST /analyze` avec l'IA mockée (`AnalyzeApiTest`), le client IA, les services, les DTO et les droits d'accès, sans base de données ni service IA.
 
 ## Gestion des erreurs
 

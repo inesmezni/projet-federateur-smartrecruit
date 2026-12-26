@@ -45,7 +45,9 @@ def extraire_experience(texte: str) -> int:
     annee_courante = date.today().year
     periodes = []
     for debut, fin in re.findall(
-        r"((?:19|20)\d{2})\s*(?:-|–|à|to|au)\s*(?:[a-zéû]+\.?\s+|\d{2}/)?((?:19|20)\d{2}|aujourd'hui|current|present|présent|now)", low
+        r"((?:19|20)\d{2})\s*(?:-|–|à|to|au)\s*(?:[a-zéû]+\.?\s+|\d{2}/)?"
+        r"((?:19|20)\d{2}|aujourd'hui|current|present|présent|now)",
+        low,
     ):
         fin_annee = annee_courante if not fin[:2].isdigit() else int(fin)
         if 1970 <= int(debut) <= fin_annee <= annee_courante:
@@ -72,7 +74,10 @@ def extraire_niveau_etudes(texte: str) -> Optional[str]:
         return f"Bac+{m.group(1)}"
     if re.search(r"\b(?:doctorat|ph\.?d)\b", low):
         return "Bac+8"
-    if re.search(r"\b(?:master(?:'s)?\s+(?:of|en|in|degree|professionnel|recherche)|masters?\s+degree|ingénieur|ingenieur|m\.sc|mba)\b", low):
+    if re.search(
+        r"\b(?:master(?:'s)?\s+(?:of|en|in|degree|professionnel|recherche)|masters?\s+degree|ingénieur|ingenieur|m\.sc|mba)\b",
+        low,
+    ):
         return "Bac+5"
     if re.search(r"\b(?:licence|bachelor|b\.sc)\b", low):
         return "Bac+3"

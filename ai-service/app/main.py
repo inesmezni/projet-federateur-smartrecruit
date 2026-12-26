@@ -20,7 +20,13 @@ app = FastAPI(
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model": MODEL_NAME, "embeddings": embeddings_actifs(), "version": service.version}
+    return {
+        "status": "healthy",
+        "service": "smartrecruit-ai",
+        "model": MODEL_NAME,
+        "embeddings": embeddings_actifs(),
+        "version": service.version,
+    }
 
 
 @app.post(
@@ -30,7 +36,10 @@ def health():
 )
 async def predict(
     cv: UploadFile = File(..., description="CV au format PDF (5 Mo maximum)"),
-    criteres: str = Form(..., description='JSON, ex. {"competences_requises": ["Java"], "competences_souhaitees": [], "experience_min": 2}'),
+    criteres: str = Form(
+        ...,
+        description='JSON, ex. {"competences_requises": ["Java"], "competences_souhaitees": [], "experience_min": 2}',
+    ),
     candidature_id: Optional[str] = Form(None),
 ):
     try:
