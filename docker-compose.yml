@@ -1,7 +1,8 @@
 # SmartRecruit : toute l'application en une commande (4 conteneurs, seul le frontend est exposé)
 # Démarrer : docker compose up --build     (site : http://localhost:3000)
 # Arrêter  : docker compose down
-# En ligne, avec HTTPS : ajouter docker-compose.prod.yml (voir docs/deploiement.md)
+# Mise en ligne sur GitHub Codespaces : docs/deploiement.md
+# Serveur permanent avec HTTPS : ajouter docker-compose.prod.yml (non utilisé actuellement)
 # Base seule pour développer : docker-compose.dev.yml. Les deux bases ne se mélangent pas.
 name: smartrecruit-prod
 
