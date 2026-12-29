@@ -1,93 +1,78 @@
 # Mise en ligne de SmartRecruit
 
-L'application est hébergée sur une machine virtuelle Azure, avec les mêmes conteneurs qu'en local. Caddy obtient le certificat HTTPS automatiquement.
+L'application est en ligne sur **GitHub Codespaces**, un serveur dans le cloud qui lance les mêmes conteneurs Docker qu'en local.
 
-La stack utilise environ 1 Go de mémoire au repos : prévoir une machine de 4 Go.
+**Adresse :** https://stunning-potato-4jq75qj9v7j6379q4-3000.app.github.dev
 
-## 1. Créer la machine
+GitHub fournit le HTTPS. Seul le port 3000 (frontend) est public : la base, l'IA et le backend restent internes.
 
-1. Ouvrir un compte [Azure for Students](https://azure.microsoft.com/fr-fr/free/students) avec l'adresse e-mail de l'université (100 $ de crédit, sans carte bancaire).
-2. Ouvrir **Cloud Shell** (mode Bash) sur https://portal.azure.com et choisir un nom unique :
+## 1. Première installation
 
-```bash
-NOM=smartrecruit-demo        # à personnaliser : il fera partie de l'adresse du site
-REGION=francecentral
-az group create -n smartrecruit -l $REGION
-az vm create -g smartrecruit -n smartrecruit-vm --image Ubuntu2404 --size Standard_B2s \
-  --os-disk-size-gb 64 --admin-username azureuser --generate-ssh-keys \
-  --public-ip-sku Standard --public-ip-address-dns-name $NOM
-az vm open-port -g smartrecruit -n smartrecruit-vm --port 80,443 --priority 900
-ssh azureuser@$NOM.$REGION.cloudapp.azure.com
-```
+1. Sur GitHub, branche `main` : **Code → Codespaces → Create codespace on main**.
+2. Dans le terminal du Codespace, créer les mots de passe (une seule fois) :
 
-Si Azure refuse la région ou la taille, essayer une autre région autorisée par l'abonnement, ou une autre taille avec 4 Go de mémoire.
+   ```bash
+   printf 'POSTGRES_PASSWORD=%s\nJWT_SECRET=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 32)" > .env
+   ```
 
-## 2. Installer et démarrer
+   Ne pas relancer cette commande ensuite : elle change le mot de passe, et le backend ne peut plus se connecter à la base (réparation en partie 4).
 
-Sur la machine virtuelle, en remplaçant l'adresse `SITE_DOMAIN` :
+3. Démarrer l'application :
 
-```bash
-curl -fsSL https://get.docker.com | sudo sh
-git clone https://github.com/inesmezni/projet-federateur-smartrecruit.git
-cd projet-federateur-smartrecruit
+   ```bash
+   docker compose up -d --build
+   docker compose ps        # les 4 services doivent être « healthy »
+   ```
 
-cat > .env <<EOF
-POSTGRES_PASSWORD=$(openssl rand -hex 16)
-JWT_SECRET=$(openssl rand -hex 32)
-SITE_DOMAIN=smartrecruit-demo.francecentral.cloudapp.azure.com
-COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
-EOF
+4. Onglet **Ports** : clic droit sur le port 3000, **Port Visibility → Public**, puis ouvrir l'adresse affichée.
 
-sudo docker compose up -d --build
-sudo docker compose ps
-```
+## 2. Avant chaque démonstration
 
-`COMPOSE_FILE` évite de répéter les deux fichiers à chaque commande.
+Le Codespace s'arrête après 30 minutes sans activité (réglage par défaut). L'ouvrir 45 minutes avant la démonstration, pour avoir le temps de réparer si besoin, puis lancer `docker compose ps` toutes les 15 minutes pour éviter qu'il s'arrête.
 
-## 3. Changer le mot de passe du recruteur
+1. Sur GitHub : **Code → Codespaces**, puis ouvrir le Codespace existant.
+2. Lancer `docker compose up -d`, puis `docker compose ps`.
+3. Vérifier que le port 3000 est toujours **Public**.
+4. Ouvrir l'adresse du site et vérifier que les offres s'affichent.
 
-Le mot de passe de démonstration est écrit dans le dépôt : il faut le remplacer dès que le site est public.
+Une erreur 502 signifie que l'application n'est pas démarrée : relancer l'étape 2 et attendre une minute.
+
+## 3. Vérifier l'enregistrement en base
 
 ```bash
-read -rsp "Nouveau mot de passe : " MDP; echo
-sudo docker compose exec -T db psql -U postgres -d smartrecruit_db -v mdp="$MDP" <<'SQL'
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
-UPDATE users SET hashed_password = crypt(:'mdp', gen_salt('bf', 10));
-SQL
-```
-
-La commande change le mot de passe de tous les comptes présents : la lancer juste après l'installation.
-
-## 4. Vérifier
-
-- Le site s'ouvre en `https://` sans avertissement.
-- Un candidat s'inscrit, dépose `data/cv_fr_01_nominal_java.pdf` et obtient un score de 90.
-- Le résultat est enregistré :
-
-```bash
-sudo docker compose exec db psql -U postgres -d smartrecruit_db \
+docker compose exec db psql -U postgres -d smartrecruit_db \
   -c "SELECT status, score_global, latency_ms, created_at FROM ai_analyses ORDER BY created_at DESC LIMIT 3;"
 ```
 
-## 5. Exploiter
+## 4. En cas de panne
 
-| Besoin | Commande |
-|---|---|
-| Mettre à jour | `git pull && sudo docker compose up -d --build` |
-| Lire les journaux | `sudo docker compose logs --tail 50 backend` |
-| Arrêter la facturation de la machine (Cloud Shell) | `az vm deallocate -g smartrecruit -n smartrecruit-vm` |
-| Rallumer (les conteneurs redémarrent seuls) | `az vm start -g smartrecruit -n smartrecruit-vm` |
+Ne jamais ajouter `-v` ou `--volumes` à ces commandes : cela effacerait la base et les CV.
 
-## Solution de secours : GitHub Codespaces
-
-1. Sur GitHub : **Code → Codespaces → Create codespace on main**.
-2. Dans le terminal :
+**`content digest … not found` ou `RWLayer … is unexpectedly nil` au démarrage :** des images ou des conteneurs Docker sont abîmés. Les supprimer et les reconstruire (environ 5 minutes) :
 
 ```bash
-printf 'POSTGRES_PASSWORD=%s\nJWT_SECRET=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 32)" > .env
+docker compose down
+docker system prune -af
 docker compose up -d --build
 ```
 
-3. Onglet **Ports** : clic droit sur le port 3000, **Port Visibility → Public**, puis ouvrir l'adresse en `https://`.
+**Backend `unhealthy`, avec `password authentication failed` dans `docker compose logs backend` :** le fichier `.env` a changé, mais la base garde l'ancien mot de passe. Lui donner le nouveau :
 
-Codespaces est prévu pour le test : il s'arrête après 30 minutes d'inactivité par défaut. À garder pour dépanner.
+```bash
+docker compose up -d --wait db
+docker compose exec db sh -c "psql -U postgres -c \"ALTER USER postgres PASSWORD '\$POSTGRES_PASSWORD'\""
+docker compose restart backend
+docker compose up -d
+```
+
+**Le site demande une connexion GitHub :** le port 3000 est redevenu privé. Le remettre en **Public** dans l'onglet **Ports**.
+
+## 5. Sauvegarder la base
+
+GitHub supprime un Codespace inutilisé depuis 30 jours (réglage par défaut), avec sa base. Pour en garder une copie :
+
+```bash
+docker compose exec -T db pg_dump -U postgres smartrecruit_db > /workspaces/sauvegarde.sql
+```
+
+Télécharger ensuite le fichier `/workspaces/sauvegarde.sql` sur son ordinateur. Cette copie ne contient pas les fichiers CV.
