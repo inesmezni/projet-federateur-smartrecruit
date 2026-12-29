@@ -19,7 +19,7 @@
 <text x="241" y="330" font-size="14" fill="#0f172a" font-weight="400" text-anchor="start">Dépôt du CV (PDF)</text>
 <text x="241" y="355" font-size="14" fill="#0f172a" font-weight="400" text-anchor="start">Classement par score</text>
 <text x="241" y="380" font-size="14" fill="#0f172a" font-weight="400" text-anchor="start">Proxy /api vers le backend</text>
-<text x="332" y="452" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">En ligne : Caddy ajoute HTTPS</text>
+<text x="332" y="452" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">HTTPS fourni par Codespaces</text>
 <rect x="565" y="160" width="250" height="300" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/><path d="M565 222V168a8 8 0 0 1 8-8h234a8 8 0 0 1 8 8v54z" fill="#0f766e"/>
 <text x="690.0" y="188" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">Backend principal</text>
 <text x="690.0" y="209" font-size="13" fill="#fff" font-weight="400" text-anchor="middle">Spring Boot 3 · Java 21</text>

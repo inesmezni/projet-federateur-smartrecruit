@@ -8,7 +8,7 @@ SmartRecruit permet aux **recruteurs** de publier des offres d'emploi et de rece
 Un **micro-service IA** extrait automatiquement les compétences de chaque CV PDF et calcule un **score d'adéquation explicable** avec l'offre (compétences trouvées / manquantes).
 Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques minutes, **le recruteur gardant la décision finale**.
 
-**🌐 Application en ligne :** _adresse à compléter après la mise en ligne_
+**🌐 Application en ligne :** https://stunning-potato-4jq75qj9v7j6379q4-3000.app.github.dev (hébergée sur GitHub Codespaces)
 
 ---
 
@@ -30,7 +30,7 @@ Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques
 | **Backend principal** | Spring Boot 3 (Java 21) · Spring Security + JWT · Spring Data JPA · Swagger | Logique métier, authentification par rôle, gestion des offres et candidatures, appel du micro-service IA |
 | **Micro-service IA** | FastAPI (Python 3.12) · Pydantic · PyMuPDF · spaCy · sentence-transformers | Extraction du texte du CV, extraction des compétences, matching sémantique, score — endpoint `POST /predict` |
 | **Base de données** | PostgreSQL 16 | Utilisateurs, offres, compétences, candidatures, historique des analyses IA |
-| **DevOps** | Git Flow · GitHub Actions · Docker / Docker Compose | Intégration continue, conteneurisation |
+| **DevOps** | Git Flow · GitHub Actions · Docker / Docker Compose | Intégration continue, conteneurisation, mise en ligne sur GitHub Codespaces |
 
 ### Architecture
 
@@ -41,6 +41,8 @@ Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques
 ---
 
 ## ⚙️ Prérequis d'installation
+
+Pour lancer l'application, Docker suffit. Les autres outils servent au développement.
 
 | Outil | Version requise | Version installée | Usage |
 |---|---|---|---|
@@ -59,10 +61,10 @@ Objectif : réduire le pré-tri des candidatures de plusieurs heures à quelques
 
 Le pipeline [ci.yml](.github/workflows/ci.yml) s'exécute à chaque push ou pull request vers `main` et `develop`.
 
-| Partie | Analyse statique | Tests | Couverture minimale |
+| Partie | Analyse statique | Tests | Couverture mesurée (minimum 70 %) |
 |---|---|---|---|
-| Micro-service IA | Ruff | Pytest, IA mockée avec `monkeypatch` | 70 % |
-| Backend | Checkstyle | JUnit 5, `AiClient` mocké avec Mockito | 70 % (JaCoCo) |
+| Micro-service IA | Ruff | 35 tests Pytest, IA mockée avec `monkeypatch` | 93 % |
+| Backend | Checkstyle | 46 tests JUnit 5, `AiClient` mocké avec Mockito | 80 % (JaCoCo) |
 | Frontend | — | Build de production | — |
 
 ```bash
@@ -92,7 +94,7 @@ docker compose up --build
 
 Le site est sur http://localhost:3000. Le premier démarrage télécharge PyTorch et le modèle d'IA : il est long, les suivants sont rapides.
 
-| Compte de démonstration (local) | Mot de passe |
+| Compte de démonstration | Mot de passe |
 |---|---|
 | Recruteur : `sarra.recruteur@smartrecruit.tn` | `Password123!` |
 | Candidat : à créer sur la page d'inscription | |
@@ -100,7 +102,7 @@ Le site est sur http://localhost:3000. Le premier démarrage télécharge PyTorc
 | Fichier | Usage |
 |---|---|
 | `docker-compose.yml` | Application complète : base, IA, backend, frontend |
-| `docker-compose.prod.yml` | À ajouter au précédent pour la mise en ligne : HTTPS avec Caddy |
+| `docker-compose.prod.yml` | À ajouter au précédent pour un serveur permanent : HTTPS avec Caddy (préparé, non utilisé actuellement) |
 | `docker-compose.dev.yml` | Base et Adminer seuls, pour développer |
 
 Mise en ligne pas à pas : [docs/deploiement.md](docs/deploiement.md).
