@@ -136,5 +136,5 @@ Chaque commande `cd` part de la racine du projet, dans un terminal séparé.
 - [Architecture et modèle de données](docs/architecture.md)
 - [Benchmark du composant IA](docs/ai_benchmark.md)
 - [Mise en ligne](docs/deploiement.md)
-- [Diaporama de soutenance](docs/soutenance/diaporama.pdf)
+
 - Backlog Kanban : onglet **Projects** du dépôt
