@@ -1,5 +1,10 @@
 pipeline {
-    agent any
+       agent {
+        node {
+            label ''
+            customWorkspace 'C:/jenkins-workspace/smartrecruit'   // dossier accessible en écriture par Docker
+        }
+    }
 
     options {
         skipDefaultCheckout()
@@ -43,7 +48,7 @@ pipeline {
                 }
                 stage('Pytest') {
                     steps {
-                        bat 'docker run --rm -v smartrecruit_pip:/root/.cache/pip -v "%WORKSPACE%/ai-service:/app" -w /app python:3.12-slim sh -c "pip install -q -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu && ruff check . && pytest -v --cov=app --cov-fail-under=70 --junitxml=rapport.xml"'
+                        bat 'docker run --rm -v smartrecruit_pip:/root/.cache/pip -v "%WORKSPACE%/ai-service:/app" -v "%WORKSPACE%/data:/data:ro" -w /app python:3.12-slim sh -c "pip install -q -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu && ruff check . && pytest -v --cov=app --cov-fail-under=70 --junitxml=rapport.xml"'
                     }
                 }
             }
