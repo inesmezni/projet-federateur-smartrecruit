@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8080
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cv-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: smartrecruit-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://db:5432/smartrecruit_db
+            - name: SPRING_DATASOURCE_USERNAME
+              value: postgres
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartrecruit-env
+                  key: POSTGRES_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: smartrecruit-env
+                  key: JWT_SECRET
+            - name: AI_SERVICE_URL
+              value: http://ai-service:8000
+            - name: AI_TIMEOUT_SECONDS
+              value: "10"
+          volumeMounts:
+            - name: cv-data
+              mountPath: /data/cv
+          readinessProbe:
+            httpGet:
+              path: /api/v1/offres
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 5
+      volumes:
+        - name: cv-data
+          persistentVolumeClaim:
+            claimName: cv-data
