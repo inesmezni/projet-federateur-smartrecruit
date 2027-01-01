@@ -17,6 +17,7 @@ pipeline {
 
     environment {
         ENV_FILE = credentials('smartrecruit-env')   // fichier .env stocké dans Jenkins
+        VERSION  = "1.0.${BUILD_NUMBER}"             // une version par build
     }
 
     stages {
@@ -63,20 +64,41 @@ pipeline {
             steps { bat 'docker compose --env-file "%ENV_FILE%" build' }
         }
 
-        stage('Deploy') {
-            steps { bat 'docker compose --env-file "%ENV_FILE%" up -d --wait' }
+                stage('Load Images') {
+            steps {
+                script {
+                    for (s in ['backend', 'frontend', 'ai-service']) {
+                        bat "docker tag smartrecruit-prod-${s}:latest smartrecruit-${s}:%VERSION%"
+                        bat "docker save smartrecruit-${s}:%VERSION% | docker exec -i minikube ctr -n k8s.io images import -"
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to Minikube') {
+            steps {
+                script {
+                    // remplace la version 1.0.0 par celle du build
+                    for (f in ['backend', 'frontend', 'ai-service']) {
+                        writeFile file: "k8s/${f}.yaml", text: readFile("k8s/${f}.yaml").replace(':1.0.0', ":${env.VERSION}")
+                    }
+                }
+                bat 'kubectl apply -f k8s/ -n smartrecruit'
+            }
         }
 
         stage('Verify') {
             steps {
-                bat 'curl -fsS -o NUL http://localhost:3000/'
-                bat 'curl -fsS -o NUL http://localhost:3000/api/v1/offres'
+                bat 'kubectl rollout status deployment/ai-service -n smartrecruit --timeout=300s'
+                bat 'kubectl rollout status deployment/backend -n smartrecruit --timeout=300s'
+                bat 'kubectl rollout status deployment/frontend -n smartrecruit --timeout=300s'
+                bat 'kubectl get --raw /api/v1/namespaces/smartrecruit/services/frontend:80/proxy/api/v1/offres'
             }
         }
     }
 
     post {
-        success { echo 'SmartRecruit déployé : http://localhost:3000' }
+        success { echo "SmartRecruit ${env.VERSION} déployé sur Minikube" }
         failure { echo 'Échec : consulter la première étape en rouge' }
     }
 }
