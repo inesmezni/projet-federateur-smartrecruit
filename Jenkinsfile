@@ -95,6 +95,14 @@ pipeline {
                 bat 'kubectl get --raw /api/v1/namespaces/smartrecruit/services/frontend:80/proxy/api/v1/offres'
             }
         }
+        
+        stage('Monitoring') {
+            steps {
+                bat 'kubectl apply -f k8s/monitoring/ -n smartrecruit'
+                bat 'kubectl rollout status deployment/prometheus -n smartrecruit --timeout=300s'
+                bat 'kubectl rollout status deployment/grafana -n smartrecruit --timeout=300s'
+            }
+        }
     }
 
     post {
