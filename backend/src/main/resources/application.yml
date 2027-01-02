@@ -30,7 +30,16 @@ app:
     url: ${AI_SERVICE_URL:http://localhost:8000}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:8}
     model-version: ${AI_MODEL_VERSION:v1.0}
-
+# Mesures lues par Prometheus : /actuator/prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
 springdoc:
   swagger-ui:
     path: /docs
