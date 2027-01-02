@@ -103,6 +103,12 @@ pipeline {
                 bat 'kubectl rollout status deployment/grafana -n smartrecruit --timeout=300s'
             }
         }
+        
+        stage('Performance') {
+            steps {
+                bat 'kubectl run k6-%BUILD_NUMBER% -n smartrecruit --rm -i --restart=Never --image=grafana/k6:2.4.0 -- run --quiet - < performance/charge.js'
+            }
+        }
     }
 
     post {
