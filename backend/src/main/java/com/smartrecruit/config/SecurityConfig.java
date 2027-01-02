@@ -62,6 +62,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/docs", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
+                        // Supervision : non exposée par Nginx, accessible dans le cluster seulement
+                        .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         // Offres : lecture publique, gestion réservée au recruteur
                         .requestMatchers("/api/v1/offres/mes").hasRole(RECRUTEUR)
